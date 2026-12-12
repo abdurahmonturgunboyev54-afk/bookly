@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOKLY — Premium Ta'lim va Band Qilish Platformasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 1. RO'YXATDAN O'TISH (ONBOARDING) -->
+  <div id="onboarding-overlay" class="overlay hidden">
+    <div class="onboarding-card">
+      <div class="brand-badge">
+        <span class="logo-icon">B</span>
+        <span class="logo-text">BOOKLY</span>
+      </div>
+
+      <!-- Step 1: Registration Form -->
+      <div id="step-register">
+        <h1>Xush kelibsiz!</h1>
+        <p class="subtitle">Premium ta'lim va repetitorlik platformasidan foydalanish uchun ro'yxatdan o'ting.</p>
+        <form id="register-form" class="form-grid">
+          <div class="form-group">
+            <label for="reg-first-name">Ism</label>
+            <input type="text" id="reg-first-name" placeholder="Masalan: Jasur" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-last-name">Familiya</label>
+            <input type="text" id="reg-last-name" placeholder="Masalan: Karimov" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-age">Yosh</label>
+            <input type="number" id="reg-age" min="6" max="99" placeholder="17" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Telefon raqam</label>
+            <input type="tel" id="reg-phone" placeholder="+998 90 123 45 67" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Ro'yxatdan o'tish →</button>
+        </form>
+      </div>
+
+      <!-- Step 2: Theme Selection -->
+      <div id="step-theme" class="hidden">
+        <h1>Interfeys rejimini tanlang</h1>
+        <p class="subtitle">O'zingizga qulay ranglar palitrasini belgilang (keyinchalik o'zgartirish mumkin).</p>
+        <div class="theme-choices">
+          <div class="theme-choice-card" data-select-theme="light">
+            <div class="theme-preview light-preview">
+              <div class="preview-header"></div>
+              <div class="preview-cards">
+                <span></span><span></span>
+              </div>
+            </div>
+            <h3>☀️ Kunduzgi rejim</h3>
+            <p>Oq, och ko'k va yashil — yorug' va tetiklantiruvchi dizayn.</p>
+          </div>
+          <div class="theme-choice-card" data-select-theme="dark">
+            <div class="theme-preview dark-preview">
+              <div class="preview-header"></div>
+              <div class="preview-cards">
+                <span></span><span></span>
+              </div>
+            </div>
+            <h3>🌙 Tungi rejim</h3>
+            <p>Qora, to'q kulrang va binafsha — ko'zni charchatmaydigan premium dizayn.</p>
+          </div>
+        </div>
+        <button id="confirm-theme-btn" class="btn btn-primary btn-full" style="margin-top: 24px;">Platformaga kirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASOSIY ILOVA -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">
+          <span class="logo-icon">B</span>
+          <span class="logo-text">BOOKLY</span>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Menyuni yopish">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span>Bosh panel</span>
+        </button>
+        <button class="nav-item" data-view="subjects">
+          <span class="nav-icon">📚</span>
+          <span>Fanlar va Testlar</span>
+          <span class="nav-badge">900</span>
+        </button>
+        <button class="nav-item" data-view="booking">
+          <span class="nav-icon">📅</span>
+          <span>BOOKLY Booking</span>
+        </button>
+        <button class="nav-item" data-view="stats">
+          <span class="nav-icon">📊</span>
+          <span>Statistika</span>
+        </button>
+        <button class="nav-item" data-view="profile">
+          <span class="nav-icon">👤</span>
+          <span>Profil va XP</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="xp-mini-card">
+          <div class="xp-mini-top">
+            <span id="sidebar-level-badge" class="level-pill">Level 1</span>
+            <span id="sidebar-xp-text" class="xp-text">0 XP</span>
+          </div>
+          <div class="progress-bar">
+            <div id="sidebar-xp-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="theme-toggle-btn" class="btn btn-outline btn-full">
+          <span id="theme-toggle-icon">🌙</span>
+          <span id="theme-toggle-label">Tungi rejim</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Menyuni ochish">☰</button>
+          <div>
+            <h2 id="topbar-greeting">Salom, Foydalanuvchi! 👋</h2>
+            <p id="topbar-date" class="muted-text">Bugun o'qish va rivojlanish uchun ajoyib kun</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="stat-chip">
+            <span>⚡</span>
+            <strong id="topbar-xp">0 XP</strong>
+          </div>
+          <div class="stat-chip">
+            <span>🏆</span>
+            <strong id="topbar-rank">Boshlang'ich</strong>
+          </div>
+          <button class="avatar-btn" data-view-jump="profile" title="Profilga o'tish">
+            <img id="topbar-avatar" src="" alt="Profil rasmi" />
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: BOSH PANEL (DASHBOARD) -->
+      <main id="view-dashboard" class="view-section active">
+        <!-- Hero Banner -->
+        <section class="hero-card">
+          <div class="hero-content">
+            <span class="hero-pill">BOOKLY PREMIUM TA'LIM</span>
+            <h1 id="hero-title">Bilimingizni yangi bosqichga olib chiqing!</h1>
+            <p id="hero-subtitle">9 ta asosiy fan bo'yicha 900 ta interaktiv test va eng kuchli mentorlar bilan individual darslarni band qiling.</p>
+            <div class="hero-actions">
+              <button class="btn btn-light" data-view-jump="subjects">Testlarni boshlash →</button>
+              <button class="btn btn-glass" data-view-jump="booking">Dars band qilish</button>
+            </div>
+          </div>
+          <div class="hero-stats-box">
+            <div class="hero-mini-stat">
+              <span class="hero-stat-val" id="dash-today-tasks">0</span>
+              <span class="hero-stat-lbl">Bugungi vazifalar</span>
+            </div>
+            <div class="hero-mini-stat">
+              <span class="hero-stat-val" id="dash-accuracy">0%</span>
+              <span class="hero-stat-lbl">Aniqlik darajasi</span>
+            </div>
+            <div class="hero-mini-stat">
+              <span class="hero-stat-val" id="dash-bookings-count">0</span>
+              <span class="hero-stat-lbl">Band qilingan darslar</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fanlar va dars yo'nalishlari -->
+        <section class="section-block">
+          <div class="section-header">
+            <div>
+              <h3>Fanlar va dars yo'nalishlari</h3>
+              <p class="muted-text">Har bir fan ichida 100 tadan 4 variantli test mavjud</p>
+            </div>
+            <button class="btn btn-ghost" data-view-jump="subjects">Barchasini ko'rish →</button>
+          </div>
+          <div id="dashboard-subjects-grid" class="subjects-grid"></div>
+        </section>
+
+        <!-- Tezkor Booking va So'nggi faollik -->
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="section-header">
+              <h3>Mashhur BOOKLY xizmatlari</h3>
+              <button class="btn btn-ghost" data-view-jump="booking">Katalog →</button>
+            </div>
+            <div id="dashboard-services-list" class="mini-service-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-header">
+              <h3>So'nggi band qilingan xizmatlar</h3>
+              <button class="btn btn-ghost" data-view-jump="booking">Tarix →</button>
+            </div>
+            <div id="dashboard-recent-bookings" class="mini-booking-list"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- VIEW 2: FANLAR VA 100 TA TEST -->
+      <main id="view-subjects" class="view-section">
+        <div id="subjects-catalog-container">
+          <div class="section-header">
+            <div>
+              <h2>Fanlar katalogi</h2>
+              <p class="muted-text">Kerakli fanni tanlang va 100 ta testdan iborat to'plamni ishlang (+25 XP har bir to'g'ri javob uchun)</p>
+            </div>
+          </div>
+          <div id="all-subjects-grid" class="subjects-grid"></div>
+        </div>
+
+        <!-- Test Runner Panel -->
+        <div id="quiz-runner-container" class="hidden">
+          <div class="quiz-topbar">
+            <button id="back-to-subjects-btn" class="btn btn-outline">← Fanlarga qaytish</button>
+            <div class="quiz-subject-meta">
+              <span id="quiz-subject-icon" class="subject-emoji">📐</span>
+              <div>
+                <h3 id="quiz-subject-title">Matematika</h3>
+                <p id="quiz-progress-summary" class="muted-text">0 / 100 bajarildi</p>
+              </div>
+            </div>
+            <div class="quiz-filter-tabs">
+              <button class="filter-chip active" data-qfilter="all">Barchasi (100)</button>
+              <button class="filter-chip" data-qfilter="unsolved">Ishlanmagan</button>
+              <button class="filter-chip" data-qfilter="solved">Ishlangan</button>
+            </div>
+          </div>
+
+          <div class="quiz-layout">
+            <!-- Question Navigator (1..100) -->
+            <div class="card question-map-card">
+              <div class="map-header">
+                <h4>Savollar xaritasi (1–100)</h4>
+                <span id="map-page-label" class="muted-text">1–100</span>
+              </div>
+              <div id="question-number-grid" class="question-number-grid"></div>
+            </div>
+
+            <!-- Active Question Card -->
+            <div class="card active-question-card">
+              <div class="question-header">
+                <span id="q-number-badge" class="pill-badge">Savol #1 / 100</span>
+                <span id="q-status-badge" class="status-pill">Yangi</span>
+              </div>
+              <h2 id="q-text" class="question-title">Savol matni yuklanmoqda...</h2>
+              <div id="q-options" class="options-list"></div>
+              <div id="q-feedback" class="feedback-box hidden"></div>
+              <div class="question-footer">
+                <button id="prev-q-btn" class="btn btn-outline">← Oldingi</button>
+                <button id="check-q-btn" class="btn btn-primary">Javobni tekshirish</button>
+                <button id="next-q-btn" class="btn btn-outline">Keyingi →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW 3: BOOKLY BOOKING -->
+      <main id="view-booking" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>BOOKLY Xizmatlarga Yozilish</h2>
+            <p class="muted-text">Individual repetitorlik, IELTS/TOPIK tayyorlov, konsultatsiya va o'quv xonalarini band qiling (+50 XP)</p>
+          </div>
+        </div>
+
+        <!-- Xizmatlar katalogi -->
+        <div id="booking-services-grid" class="services-grid"></div>
+
+        <!-- Band qilingan xizmatlar tarixi -->
+        <section class="card" style="margin-top: 28px;">
+          <div class="section-header">
+            <div>
+              <h3>Band qilingan xizmatlar tarixi</h3>
+              <p class="muted-text">Barcha buyurtmalaringiz va ularning joriy holati</p>
+            </div>
+            <span id="total-bookings-badge" class="pill-badge">0 ta buyurtma</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Xizmat nomi</th>
+                  <th>Mentor / Mutaxassis</th>
+                  <th>Sana va vaqt</th>
+                  <th>Format</th>
+                  <th>Narxi</th>
+                  <th>Buyurtma holati</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 4: STATISTIKA -->
+      <main id="view-stats" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>O'quv Statistikasi va Tahlil</h2>
+            <p class="muted-text">Kunlik natijalaringiz, faollik grafigi va o'quv darajangiz</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-icon">✅</span>
+            <div>
+              <p class="muted-text">Bugun bajarilgan vazifalar</p>
+              <h2 id="stat-today-tasks">0</h2>
+            </div>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-icon">📅</span>
+            <div>
+              <p class="muted-text">Haftalik darslar soni</p>
+              <h2 id="stat-weekly-lessons">0</h2>
+            </div>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-icon">⚡</span>
+            <div>
+              <p class="muted-text">Umumiy to'plangan ballar</p>
+              <h2 id="stat-total-xp">0 XP</h2>
+            </div>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-icon">🎯</span>
+            <div>
+              <p class="muted-text">To'g'ri javoblar foizi</p>
+              <h2 id="stat-accuracy">0%</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid" style="margin-top: 24px;">
+          <!-- Kunlik faollik grafigi -->
+          <section class="card">
+            <div class="section-header">
+              <div>
+                <h3>Kunlik faollik grafigi (7 kunlik)</h3>
+                <p class="muted-text">Har kuni bajarilgan test va darslar soni</p>
+              </div>
+            </div>
+            <div id="activity-chart" class="bar-chart-container"></div>
+          </section>
+
+          <!-- O'quv darajasi va fanlar kesimi -->
+          <section class="card">
+            <div class="section-header">
+              <div>
+                <h3>O'quv darajasi va Progress</h3>
+                <p class="muted-text">Keyingi darajagacha qolgan ballar</p>
+              </div>
+            </div>
+            <div class="rank-showcase">
+              <div class="rank-badge-large" id="stat-rank-icon">🎓</div>
+              <div>
+                <h3 id="stat-rank-title">Level 1 — Boshlang'ich</h3>
+                <p id="stat-rank-desc" class="muted-text">Keyingi daraja uchun yana 200 XP to'plang</p>
+              </div>
+            </div>
+            <div class="progress-bar large" style="margin: 16px 0;">
+              <div id="stat-rank-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="subject-progress-bars" class="subject-bars-list"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- VIEW 5: BALL VA PROFIL -->
+      <main id="view-profile" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>Shaxsiy Profil va Sozlamalar</h2>
+            <p class="muted-text">Ma'lumotlaringizni tahrirlang, avatar tanlang yoki galereyadan rasm yuklang</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Left: Avatar & Level Card -->
+          <section class="card profile-summary-card">
+            <div class="profile-avatar-wrapper">
+              <img id="profile-main-avatar" src="" alt="Avatar" class="profile-avatar-lg" />
+              <label for="avatar-upload-input" class="upload-avatar-btn" title="Galereyadan rasm yuklash">
+                📷 Rasm yuklash
+              </label>
+              <input type="file" id="avatar-upload-input" accept="image/*" class="hidden" />
+            </div>
+            <h2 id="profile-full-name">Ism Familiya</h2>
+            <p id="profile-phone-display" class="muted-text">+998 90 000 00 00</p>
+
+            <div class="level-card-box">
+              <div class="xp-mini-top">
+                <strong id="profile-level-title">Level 1 — Boshlang'ich</strong>
+                <span id="profile-xp-ratio">0 / 200 XP</span>
+              </div>
+              <div class="progress-bar">
+                <div id="profile-xp-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="preset-avatars-section">
+              <h4>Tayyor avatarlardan tanlang:</h4>
+              <div id="preset-avatars-grid" class="preset-avatars-grid"></div>
+            </div>
+          </section>
+
+          <!-- Right: Edit Form -->
+          <section class="card">
+            <h3>Profil ma'lumotlarini tahrirlash</h3>
+            <form id="edit-profile-form" class="form-grid" style="margin-top: 16px;">
+              <div class="form-group">
+                <label for="edit-first-name">Ism</label>
+                <input type="text" id="edit-first-name" required />
+              </div>
+              <div class="form-group">
+                <label for="edit-last-name">Familiya</label>
+                <input type="text" id="edit-last-name" required />
+              </div>
+              <div class="form-group">
+                <label for="edit-age">Yosh</label>
+                <input type="number" id="edit-age" min="6" max="99" required />
+              </div>
+              <div class="form-group">
+                <label for="edit-phone">Telefon raqam</label>
+                <input type="tel" id="edit-phone" required />
+              </div>
+              <div class="form-group full-span">
+                <label for="edit-goal">O'quv maqsadingiz</label>
+                <input type="text" id="edit-goal" placeholder="Masalan: IELTS 8.0 va DTM 189 ball olish" />
+              </div>
+              <div class="form-actions full-span">
+                <button type="submit" class="btn btn-primary">O'zgarishlarni saqlash</button>
+                <button type="button" id="reset-demo-btn" class="btn btn-danger-outline">Ma'lumotlarni tiklash</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL (Xizmat tafsilotlari + Sana va vaqt tanlash) -->
+  <div id="booking-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modal-service-category" class="pill-badge">Kategoriya</span>
+          <h2 id="modal-service-title">Xizmat nomi</h2>
+        </div>
+        <button id="close-booking-modal" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-service-desc" class="muted-text"></p>
+        <div class="service-detail-meta">
+          <div><strong>Mentor:</strong> <span id="modal-service-mentor"></span></div>
+          <div><strong>Davomiyligi:</strong> <span id="modal-service-duration"></span></div>
+          <div><strong>Narxi:</strong> <span id="modal-service-price"></span></div>
+          <div><strong>Bonus:</strong> <span class="xp-bonus-tag">+50 XP</span></div>
+        </div>
+
+        <form id="confirm-booking-form" class="form-grid" style="margin-top: 18px;">
+          <div class="form-group">
+            <label for="booking-date">Sanani tanlang</label>
+            <input type="date" id="booking-date" required />
+          </div>
+          <div class="form-group">
+            <label for="booking-format">Dars formati</label>
+            <select id="booking-format" required>
+              <option value="Online (Zoom / BOOKLY Live)">Online (Zoom / BOOKLY Live)</option>
+              <option value="Offline (Toshkent Campus)">Offline (Toshkent Campus)</option>
+            </select>
+          </div>
+          <div class="form-group full-span">
+            <label>Vaqtni tanlang</label>
+            <div id="time-slots-grid" class="time-slots-grid"></div>
+          </div>
+          <div class="form-group full-span">
+            <label for="booking-note">Qo'shimcha izoh (ixtiyoriy)</label>
+            <input type="text" id="booking-note" placeholder="Qaysi mavzularga ko'proq e'tibor berish kerak?" />
+          </div>
+          <div class="form-actions full-span">
+            <button type="button" id="cancel-modal-btn" class="btn btn-outline">Bekor qilish</button>
+            <button type="submit" class="btn btn-primary">Band qilishni tasdiqlash ✓</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
